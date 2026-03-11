@@ -35,7 +35,7 @@ jobs:
         env:
           UV_SYSTEM_PYTHON: 1
         run: |
-          sudo apt-get install -y libglu1-mesa xvfb
+          sudo apt-get install -y libglu1-mesa xvfb libegl1 libgbm1
           mamba env create -f environment.yml
           mamba install julia
           uv pip install .
@@ -60,7 +60,7 @@ jobs:
       - name: Precompile julia dependencies
         continue-on-error: true
         run: |
-          julia --project=~/work/femwell/femwell -e 'using Pkg; Pkg.precompile()'
+          xvfb-run julia --project=~/work/femwell/femwell -e 'using Pkg; Pkg.precompile()'
       - uses: actions/cache@v5
         with:
           path: |
@@ -70,7 +70,7 @@ jobs:
             ${{ runner.os }}-${{ steps.get-date.outputs.date }}
       - name: Make docs
         run: |
-          PYTHON_JULIAPKG_PROJECT=~/work/femwell/femwell PYTHON_JULIAPKG_OFFLINE=yes jupyter-book build docs/
+          PYTHON_JULIAPKG_PROJECT=~/work/femwell/femwell PYTHON_JULIAPKG_OFFLINE=yes xvfb-run jupyter-book build docs/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
